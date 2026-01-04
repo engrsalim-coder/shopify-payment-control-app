@@ -1,0 +1,29 @@
+<script>
+async function checkPaymentControl(cart) {
+  let codAvailable = true;
+  let requireSupport = false;
+
+  for (let item of cart.items) {
+    if (item.properties.payment_control) {
+      const control = item.properties.payment_control;
+      if (control.require_support === true) requireSupport = true;
+      if (!control.cod_enabled) codAvailable = false;
+    }
+  }
+
+  if (requireSupport) {
+    alert("Please contact support to purchase this product.");
+    document.querySelector('button[name="checkout"]').disabled = true;
+  } else {
+    document.querySelector('button[name="checkout"]').disabled = false;
+    // Show COD option if allowed
+    document.querySelector('#cod_option').style.display = codAvailable ? 'block' : 'none';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  fetch('/cart.js')
+    .then(res => res.json())
+    .then(checkPaymentControl);
+});
+</script>
